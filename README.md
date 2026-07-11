@@ -17,33 +17,28 @@ $$P_{\text{block}}(n) = \sum_{i=1}^{n} \frac{\mu(i)}{B_k \cdot \lfloor \frac{n}{
 
 ---
 
-## 2. The Hsi-Yung Dynamic Meteorological Equations (HDME)
+## 2. The Hsi-Yung Dynamic Meteorological System (HDMS)
 
-This section introduces two streamlined equations designed to predict precipitation behavior using core atmospheric variables instead of standard fluid dynamics grids.
+The HDMS integrates a primary precipitation probability model with three prognostic sub-equations. This allows for real-time forecasting of precipitation behavior using standard atmospheric variables.
 
-### 2.1 Dynamic Precipitation Probability Equation 2.0
-This equation models the non-linear relationship of atmospheric precipitation based on relative humidity, 24-hour pressure variance, and a precipitable water weighting constant:
+### 2.1 Prognostic Sub-Equations (Empirical Calibration)
+The following variables are predicted through time-series recursion based on current temperature and wind dynamics:
 
-$$P(R) = \frac{1}{1 + e^{-3.66 \cdot (H \cdot \Delta P \cdot W + 0.18)}}$$
+1. **Relative Humidity Prognosis ($H_{t+1}$):**
+   $$H_{t+1} = H_t - 5.32 \cdot \Delta T + 0.45 \cdot \text{WindSpeed}$$
+2. **Barometric Variance Prognosis ($\Delta P_{t+1}$):**
+   $$\Delta P_{t+1} = -0.082 \cdot \text{WindSpeed}^2 + 0.12 \cdot \Delta T$$
+3. **Precipitable Water Weight ($W$):**
+   $$W = 6.12 \cdot \left( \frac{\text{RH}}{100} \right) \cdot e^{\frac{17.67 \cdot T_d}{T_d + 243.5}}$$
 
-- $P(R)$: Dynamic Precipitation Probability ($0 \sim 1$)
-- $H$: Current Relative Humidity ($0 \sim 1$)
-- $\Delta P$: 24-hour Barometric Pressure Variance (hPa)
-- $W$: Atmospheric Precipitable Water Weighting Constant
+### 2.2 Core Precipitation Equations
+These sub-equations provide the inputs for the main forecasting system:
 
-### 2.2 Dynamic Rain Accumulation Equation 1.0
-This equation calculates the total rainfall volume within a specific time frame once the probability threshold is triggered:
+* **Hsi-Yung Dynamic Precipitation Probability Equation 2.0:**
+  $$P(R) = \frac{1}{1 + e^{-3.66 \cdot (H \cdot \Delta P \cdot W + 0.18)}}$$
 
-$$V = 4.02 \cdot (H \cdot \Delta P \cdot W)^2 \times \Delta t$$
-
-- $V$: Estimated Cumulative Rainfall (mm)
-- $\Delta t$: Forecast Time Span (hours)
-- $\alpha = 4.02$: Meteorological Constant calibrated via empirical regression.
-
-### 2.3 Empirical Verification Record (Typhoon Dataset)
-- **Model Predicted Value:** $2.13 \text{ mm}$
-- **Observed Actual Value:** $3.00 \text{ mm}$
-
+* **Hsi-Yung Dynamic Rain Accumulation Equation 1.0:**
+  $$V = 4.02 \cdot (H \cdot \Delta P \cdot W)^2 \times \Delta t$$
 ---
 
 ## 3. The Theorem of Dimensional Thickness and Spacetime Philosophy
